@@ -1,0 +1,40 @@
+name: Update kodo-browser
+
+on:
+  schedule:
+    # 09:00 Asia/Shanghai
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-kodo-browser
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: master
+
+      - name: Check upstream and update package files
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/update-kodo-browser.py --write
+
+      - name: Push package update to GitHub
+        id: github
+        run: scripts/commit-if-changed.sh origin HEAD:master
+
+      - name: Push package update to AUR
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_PUSHED: ${{ steps.github.outputs.pushed }}
+        run: scripts/push-aur.sh

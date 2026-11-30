@@ -59,6 +59,12 @@ After installation, you can launch Kodo Browser:
 
 This PKGBUILD is provided as-is. The upstream Kodo Browser is licensed under Apache-2.0.
 
+## Automatic updates
+
+`.github/workflows/update-package.yml` runs every day at 09:00 (Asia/Shanghai), and can also be started manually. It compares this package with the latest [Kodo Browser release](https://github.com/qiniu/kodo-browser/releases). When the Linux x64 build is newer and the archive still contains `Kodo Browser` and `resources/app/renderer/static/brand/qiniu.png`, the workflow updates `PKGBUILD`, `.SRCINFO`, and the version in this file, pushes `master`, then pushes the AUR package `kodo-browser-bin`.
+
+The AUR push reads the repository secret `AUR_SSH_PRIVATE_KEY`. That value is the private key whose public half is saved on the AUR account. If the secret is missing on a day with nothing to publish, the workflow still succeeds. If it is missing when a new version is published, GitHub is updated and the AUR step fails.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit issues or pull requests.
